@@ -15,6 +15,10 @@ Na raiz do repositório, `python3 -m http.server`, e abrir `http://localhost:800
 - `vendor/` contém o onnxruntime-web 1.31.1 (MIT).
 - O índice usa os limiares de operação do TorchXRayVision: 50 é o limiar, não uma probabilidade. É a média de 9 enquadramentos (`worker.js`).
 
+## Hipóteses diagnósticas
+
+`hipoteses.js` junta os achados do modelo aos sintomas assinalados, com regras fixas. Exige um achado com índice 60 ou mais, ou um sinal fraco (50 a 59) apoiado por um sintoma específico. A tuberculose só é proposta a partir dos sintomas. As regras precisam de revisão clínica e não foram validadas em doentes.
+
 ## Limitações conhecidas
 
 - O modelo é instável perto do limiar: uma deslocação de 1 píxel chegou a mudar um índice em 23 pontos. A média reduz a oscilação, mas não a elimina.

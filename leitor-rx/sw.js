@@ -1,6 +1,6 @@
 /* Uso sem internet. Mude a VERSAO sempre que trocar o modelo ou a pasta vendor. */
 const VERSAO = 'rx-1';
-const BASE = ['./', 'estilo.css', 'app.js', 'worker.js', 'icone.svg', 'manifest.webmanifest'];
+const BASE = ['./', 'estilo.css', 'app.js', 'hipoteses.js', 'worker.js', 'icone.svg', 'manifest.webmanifest'];
 const PESADOS = ['modelo/torax.onnx', 'vendor/ort.wasm.min.js', 'vendor/ort-wasm-simd-threaded.mjs', 'vendor/ort-wasm-simd-threaded.wasm'];
 self.addEventListener('message', e => {
   if (e.data !== 'guardar') return;
