@@ -236,7 +236,7 @@ function iniciarWorker() {
     if (d.tipo === 'progresso') { $('#barra').value = d.valor; $('#estado').textContent = `A descarregar o modelo: ${Math.round(d.valor * 100)}%`; return; }
     if (d.id !== pedido) return;
     if (d.tipo === 'analisar') { $('#estado').textContent = 'A analisar a imagem…'; $('#barra').value = d.valor; }
-    if (d.tipo === 'resultado') apresentar(d);
+    if (d.tipo === 'resultado') { apresentar(d); guardarParaUsoSemRede(); }
     if (d.tipo === 'erro') falhou();
   };
   worker.onerror = () => { worker = null; if (!$('#p-espera').hidden) falhou(); };
@@ -346,4 +346,8 @@ $('#copiar').addEventListener('click', async () => {
 addEventListener('beforeprint', () => { $('#relatorio').textContent = resultado ? relatorio() : ''; });
 $('#imprimir').addEventListener('click', () => print());
 
+/* Na primeira visita, o modelo é descarregado antes de o service worker controlar a página. Pede-lhe que o guarde. */
+function guardarParaUsoSemRede() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.active.postMessage('guardar')).catch(() => {});
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
