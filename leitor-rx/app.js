@@ -321,7 +321,7 @@ for (const id of ['brilho', 'contraste']) $('#' + id).addEventListener('input', 
 
 /* ---------- hipóteses ---------- */
 $('#sintomas').innerHTML = CLINICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
-$('#sinais').innerHTML = SINAIS.map(([k, t, d]) => `<label><input type="checkbox" name="${k}"><span><strong>${t}</strong><br>${d}</span></label>`).join('');
+$('#sinais').innerHTML = SINAIS.map(([k, t, d]) => `${GRUPOS[k] ? `<h3>${GRUPOS[k]}</h3>` : ''}<label><input type="checkbox" name="${k}"><span><strong>${t}</strong><br>${d}</span></label>`).join('');
 $('#tecnica').innerHTML = TECNICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
 $('#clinica').addEventListener('change', mostrarHipoteses);
 $('#clinica').addEventListener('submit', e => e.preventDefault());
@@ -352,7 +352,7 @@ function mostrarHipoteses() {
   if (lista.length) nos.push(cartao(lista[0], true));
   else nos.push(el('p', '', 'A imagem não apoia nenhuma hipótese. Isto não exclui doença: assinale os sintomas e complete a sua leitura.'));
   if (tuberculose) nos.push(cartao({ nome: 'Tuberculose, a excluir', nota: 'Baseada só nos sintomas, não na imagem', apoio: tuberculose,
-    confirmar: 'Teste molecular rápido (Xpert MTB/RIF) na expectoração e teste de VIH, segundo o protocolo nacional.' }, false));
+    confirmar: 'Teste molecular rápido (Xpert MTB/RIF) na expectoração e teste de VIH, segundo o protocolo nacional. Uma radiografia normal não exclui, sobretudo com VIH.' }, false));
   if (lista.length > 1) {
     const d = document.createElement('details');
     d.append(el('summary', '', lista.length === 2 ? 'Outra hipótese' : `Outras ${lista.length - 1} hipóteses`), ...lista.slice(1).map(h => cartao(h, false)));
