@@ -23,12 +23,12 @@ const ACHADOS = [
   ['Alargamento do mediastino', 0.05015312, 'Confirme se a incidência é AP, se há rotação e se a inspiração é suficiente.', 'widened mediastinum'],
 ];
 const LEITURA = [
-  ['Qualidade técnica', 'Incidência, rotação, inspiração, penetração e identificação do lado.'],
-  ['Via aérea e mediastino', 'Traqueia, carina, hilos e contornos do mediastino.'],
-  ['Pulmões e pleura', 'Compare os dois lados, zona a zona. Reveja ápices, região retrocardíaca e seios costofrénicos.'],
-  ['Coração', 'Índice cardiotorácico, contornos e aorta.'],
+  ['Qualidade técnica', 'Completa, sem rotação, nítida, bem penetrada, 10 arcos costais posteriores visíveis e identificada.'],
+  ['Via aérea e mediastino', 'Traqueia centrada, brônquios, linhas do mediastino e hilos. O hilo esquerdo é normalmente mais alto do que o direito.'],
+  ['Pulmões e pleura', 'Compare os dois lados, zona a zona. Reveja ápices, cissuras, região retrocardíaca e seios costofrénicos.'],
+  ['Coração', 'Largura inferior a metade da do tórax em PA, contornos e aorta.'],
   ['Diafragma e abdómen superior', 'Cúpulas, ar livre subdiafragmático e bolha gástrica.'],
-  ['Osso, partes moles e dispositivos', 'Costelas, clavículas, coluna, enfisema subcutâneo, tubos e cateteres.'],
+  ['Osso, partes moles e dispositivos', 'Pescoço, axilas, mamas, costelas, clavículas, escápulas, úmeros e coluna. Enfisema subcutâneo, tubos e cateteres.'],
 ];
 const LADO = 224, VISOR = 896;
 
@@ -293,7 +293,7 @@ function apresentar({ logits, cam }) {
   $('#fracos').replaceChildren(...fracos.map(botao));
   $('#p-fracos').hidden = !fracos.length;
   $('#abaixo').textContent = ordem.filter(i => !acima.includes(i)).map(i => `${ACHADOS[i][0]} ${v(i)}`).join(', ') + '.';
-  $('#clinica').reset(); $('#d-sinais').open = false; mostrarHipoteses();
+  $('#clinica').reset(); $('#d-sinais').open = $('#d-tecnica').open = false; mostrarHipoteses();
   $('#leitura').reset(); $('#conclusao').value = ''; $('#incluir').checked = false; $('#copiado').textContent = '';
   $('#brilho').value = $('#contraste').value = 100; $('#c-visor').style.filter = '';
   mostrar('p-resultado'); seleccionar(-1); $('#t-resultado').focus({ preventScroll: true });
@@ -322,6 +322,7 @@ for (const id of ['brilho', 'contraste']) $('#' + id).addEventListener('input', 
 /* ---------- hipóteses ---------- */
 $('#sintomas').innerHTML = CLINICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
 $('#sinais').innerHTML = SINAIS.map(([k, t, d]) => `<label><input type="checkbox" name="${k}"><span><strong>${t}</strong><br>${d}</span></label>`).join('');
+$('#tecnica').innerHTML = TECNICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
 $('#clinica').addEventListener('change', mostrarHipoteses);
 $('#clinica').addEventListener('submit', e => e.preventDefault());
 const APOIO = { 4: 'Apoiada por sinais que identificou', 3: 'Apoiada pela imagem e pelos sintomas', 2: 'Apoiada só pela imagem', 1: 'Sinal fraco na imagem, apoiado pelos sintomas' };
@@ -330,7 +331,7 @@ function hipoteses() {
 }
 function mostrarHipoteses() {
   if (!resultado) return;
-  const { lista, tuberculose, localizacao } = hipoteses(), el = (t, c, x) => Object.assign(document.createElement(t), { className: c, textContent: x });
+  const { lista, tuberculose, localizacao, cautelas } = hipoteses(), el = (t, c, x) => Object.assign(document.createElement(t), { className: c, textContent: x });
   const cartao = (h, principal) => {
     const d = el('div', principal ? 'hip principal' : 'hip', '');
     d.append(el('h3', '', h.nome));
@@ -358,6 +359,11 @@ function mostrarHipoteses() {
     d.open = lista.slice(1).some(h => h.urgente);
     nos.push(d);
   }
+  if (cautelas.length) {
+    const d = el('div', 'alerta', '');
+    d.append(el('strong', '', 'Interprete com cautela'), ...cautelas.map(t => el('p', '', t)));
+    nos.unshift(d);
+  }
   localizacao.forEach(t => nos.push(el('p', 'local', t)));
   $('#hipoteses').replaceChildren(...nos);
 }
@@ -374,6 +380,8 @@ function relatorio() {
     const partes = [f.get('s' + i), (f.get('n' + i) || '').trim()].filter(Boolean);
     l.push(`${t}: ${partes.join('. ') || 'não avaliado'}`);
   });
+  const falhas = TECNICA.filter(q => $(`[name=${q[0]}]`).checked).map(q => q[1]);
+  if (falhas.length) l.push('Limitações técnicas: ' + falhas.join(', '));
   const vistos = SINAIS.filter(s => $(`[name=${s[0]}]`).checked).map(s => s[1]);
   if (vistos.length) l.push('Sinais identificados pelo clínico: ' + vistos.join(', '));
   l.push('', 'Conclusão e diagnóstico do clínico: ' + ($('#conclusao').value.trim() || 'por preencher'));

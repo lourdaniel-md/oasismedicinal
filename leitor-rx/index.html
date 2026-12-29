@@ -84,10 +84,14 @@
         <form id="clinica"><fieldset><legend>Sintomas e antecedentes</legend>
           <p>Assinale o que o doente tem. As hipóteses são actualizadas de imediato.</p>
           <div id="sintomas"></div></fieldset>
+          <details id="d-tecnica"><summary>Falhas na qualidade da radiografia</summary>
+            <p>Assinale o que falha. Verá o que isso pode falsear.</p>
+            <div id="tecnica"></div>
+          </details>
           <details id="d-sinais"><summary>Sinais radiológicos que reconhece</summary>
-            <p>O modelo não detecta estes sinais. Assinale os que vir na radiografia e as hipóteses são actualizadas.</p>
+            <p>O modelo não procura estes sinais. Assinale os que vir na radiografia e as hipóteses são actualizadas.</p>
             <div id="sinais"></div>
-            <p class="nota">Fontes: <a href="https://doi.org/10.4103/2156-7514.161977" target="_blank" rel="noopener noreferrer">Kumaresh et al., 2015</a> e <a href="https://doi.org/10.4261/1305-3825.DIR.2901-09.1" target="_blank" rel="noopener noreferrer">Algın et al., 2011</a> (em inglês).</p>
+            <p class="nota">Fontes: Curso de Radiologia Torácica (c.i.c.), <a href="https://doi.org/10.4103/2156-7514.161977" target="_blank" rel="noopener noreferrer">Kumaresh et al., 2015</a> e <a href="https://doi.org/10.4261/1305-3825.DIR.2901-09.1" target="_blank" rel="noopener noreferrer">Algın et al., 2011</a> (em inglês).</p>
           </details></form>
         <h2>Achados assinalados</h2>
         <p id="resumo"></p>
