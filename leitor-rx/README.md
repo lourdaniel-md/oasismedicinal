@@ -23,3 +23,22 @@ Na raiz do repositório, `python3 -m http.server`, e abrir `http://localhost:800
 - Não abre ficheiros DICOM.
 
 Ao trocar o modelo ou `vendor/`, mude `VERSAO` em `sw.js`.
+
+## Tuberculose: experiência feita, não incluída
+
+Em Dezembro de 2026 foi treinado um detector sobre este modelo (reajuste do último bloco do DenseNet-121) com os conjuntos públicos da NLM de Shenzhen (662) e Montgomery (138). **Não foi incluído, por não ser seguro.**
+
+| Teste | AUC (IC 95%) | Sensibilidade | Especificidade |
+|---|---|---|---|
+| Treino em Shenzhen, teste em Montgomery | 0,91 (0,85–0,95) | 83% | 78% |
+| O mesmo, com fotografias simuladas | 0,88 (0,81–0,92) | 71% | 84% |
+| Treino em Montgomery, teste em Shenzhen | 0,83 (0,79–0,86) | 81% | 66% |
+| O mesmo, com fotografias simuladas | 0,77 (0,73–0,80) | 76% | 57% |
+
+- O limiar foi fixado para 90% de sensibilidade nos dados do hospital de treino. No outro hospital não se manteve.
+- Em 54 radiografias de Indiana (EUA) sem tuberculose, 44 delas normais, deu positivo em 94% a 100%. Essas imagens têm o contraste realçado, o que pode explicar parte do erro.
+- Os dados de treino só comparam tuberculose com tórax normal. Não foi possível medir os falsos positivos noutras doenças pulmonares.
+
+Para avançar são precisas radiografias locais, com confirmação bacteriológica e com outras doenças pulmonares, e aprovação ética. As imagens da NLM não podem ser redistribuídas e não estão neste repositório.
+
+Fonte dos dados: National Library of Medicine, National Institutes of Health, Bethesda, MD, EUA, e Shenzhen No.3 People's Hospital, Guangdong Medical College, Shenzhen, China. Jaeger S et al., IEEE Trans Med Imaging 2014;33(2):233-45. Candemir S et al., IEEE Trans Med Imaging 2014;33(2):577-90.
