@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- connect-src 'self': o navegador bloqueia qualquer tentativa de enviar dados para fora do site -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Apoio à leitura de radiografias do tórax por fotografia ou ficheiro. A imagem é analisada no próprio aparelho.">
+<meta name="theme-color" content="#144455">
+<title>Leitor de RX do tórax — Oásis Medicinal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a href="../" class="marca"><img src="icone.svg" alt="" width="36" height="36"><span>Oásis Medicinal</span></a>
+  <button type="button" class="btn claro" id="recomecar" hidden>Nova radiografia</button>
+</header>
+
+<main>
+  <h1>Leitor de RX do tórax</h1>
+  <p class="aviso"><strong>Apoio à leitura, para profissionais de saúde.</strong> Não é um dispositivo médico certificado e não faz diagnóstico. A decisão é sempre do clínico.</p>
+  <p id="erro" class="erro" role="alert" hidden></p>
+
+  <section id="p-obter" aria-label="Escolher a radiografia">
+    <div class="obter" id="zona">
+      <label class="btn grande"><input type="file" id="camara" accept="image/*" capture="environment">Tirar fotografia</label>
+      <label class="btn grande claro"><input type="file" id="ficheiro" accept="image/*">Carregar ficheiro</label>
+      <p class="nota so-rato">Também pode arrastar a imagem para aqui.</p>
+      <p class="nota">JPG, PNG ou WebP. A imagem é analisada neste aparelho e não é enviada nem guardada.</p>
+    </div>
+    <h2>Para uma boa fotografia</h2>
+    <ul class="dicas">
+      <li>Use um negatoscópio ou um ecrã claro, com a luz da sala apagada e sem flash.</li>
+      <li>Segure o telemóvel paralelo à chapa e inclua os ápices e os dois seios costofrénicos.</li>
+      <li>Tape o nome do doente antes de fotografar.</li>
+      <li>Se tiver o ficheiro digital original, prefira-o à fotografia.</li>
+    </ul>
+  </section>
+
+  <section id="p-ajustar" aria-labelledby="t-ajustar" hidden>
+    <h2 id="t-ajustar" tabindex="-1">Enquadre o tórax</h2>
+    <p>Arraste os quatro cantos até aos limites da chapa. A perspectiva é corrigida automaticamente.</p>
+    <div class="palco"><div id="moldura">
+      <canvas id="c-ajuste"></canvas>
+      <svg id="linhas" aria-hidden="true"><polygon></polygon></svg>
+      <button type="button" class="canto" aria-label="Canto superior esquerdo (mova com as setas)"></button>
+      <button type="button" class="canto" aria-label="Canto superior direito (mova com as setas)"></button>
+      <button type="button" class="canto" aria-label="Canto inferior direito (mova com as setas)"></button>
+      <button type="button" class="canto" aria-label="Canto inferior esquerdo (mova com as setas)"></button>
+    </div></div>
+    <div class="linha">
+      <button type="button" class="btn claro" id="rodar">Rodar 90°</button>
+      <button type="button" class="btn claro" id="espelhar">Espelhar</button>
+      <button type="button" class="btn claro" id="inverter">Inverter cinzentos</button>
+    </div>
+    <p class="nota">O osso deve aparecer branco, e o coração do lado direito da imagem.</p>
+    <label class="confirma"><input type="checkbox" id="frontal"> É uma radiografia frontal (PA ou AP) do tórax de um adulto.</label>
+    <button type="button" class="btn grande" id="analisar" disabled>Analisar</button>
+  </section>
+
+  <section id="p-espera" hidden>
+    <p id="estado" role="status">A preparar…</p>
+    <progress id="barra" max="1"></progress>
+    <p class="nota">Na primeira utilização são descarregados cerca de 30 MB. Depois funciona sem internet.</p>
+  </section>
+
+  <section id="p-resultado" aria-labelledby="t-resultado" hidden>
+    <ul id="qualidade" class="alerta" hidden></ul>
+    <div class="grelha">
+      <div class="visor">
+        <canvas id="c-visor" role="img" aria-label="Área da radiografia analisada"></canvas>
+        <p class="nota" id="legenda"></p>
+        <p class="nota"><a id="consulta" target="_blank" rel="noopener noreferrer" hidden>Consultar na Radiopaedia (em inglês)</a></p>
+        <label>Brilho <input type="range" id="brilho" min="40" max="200" value="100"></label>
+        <label>Contraste <input type="range" id="contraste" min="50" max="300" value="100"></label>
+      </div>
+      <div>
+        <h2 id="t-resultado" tabindex="-1">Achados assinalados</h2>
+        <p id="resumo"></p>
+        <div id="achados"></div>
+        <div id="p-fracos"><h3>Sinais fracos</h3>
+          <p class="nota">Índice entre 50 e 59. São frequentes, mesmo sem doença, e podem mudar com um simples reenquadramento.</p>
+          <div id="fracos"></div></div>
+        <details><summary>Achados abaixo do limiar</summary><p id="abaixo"></p></details>
+        <p class="alerta"><strong>Tuberculose não é avaliada.</strong> O modelo não foi treinado para a reconhecer. Perante suspeita clínica, siga o protocolo de rastreio e a confirmação bacteriológica, seja qual for este resultado.</p>
+        <details><summary>Como interpretar o índice</summary>
+          <p>O índice vai de 0 a 100 e <strong>não é a probabilidade de doença</strong>. O valor 50 é o limiar de cada achado no modelo. É a média de 9 enquadramentos ligeiramente diferentes, porque o modelo é sensível a pequenas deslocações.</p>
+          <p>O mapa de cor mostra as zonas que mais pesaram no índice, numa grelha grosseira de 7 × 7. Não delimita a lesão.</p>
+          <p>O desempenho em fotografias de chapas e na população local não foi validado. Uma radiografia sem achados assinalados não exclui doença.</p>
+        </details>
+      </div>
+    </div>
+
+    <h2>A sua leitura</h2>
+    <p>Percorra a sequência e registe o que observa. O relatório é montado a partir daqui.</p>
+    <form id="leitura"></form>
+    <label class="campo">Conclusão<textarea id="conclusao" rows="3"></textarea></label>
+    <label class="confirma"><input type="checkbox" id="incluir"> Incluir no relatório os achados assinalados pelo modelo</label>
+    <div class="linha">
+      <button type="button" class="btn" id="copiar">Copiar relatório</button>
+      <button type="button" class="btn claro" id="imprimir">Imprimir ou guardar em PDF</button>
+    </div>
+    <p id="copiado" role="status" class="nota"></p>
+  </section>
+  <pre id="relatorio"></pre>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
