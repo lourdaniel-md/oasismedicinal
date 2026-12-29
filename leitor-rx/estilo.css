@@ -57,7 +57,7 @@ a{color:var(--petrol)}
 .hip .urgente{color:var(--terra);font-weight:600}
 #sintomas,#tecnica{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 16px}
 #sintomas label,#tecnica label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}#sintomas input,#tecnica input{width:20px;height:20px;flex:none;accent-color:var(--petrol)}
-#sinais h3{margin:20px 0 6px}#sinais label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:15px;border-top:1px solid var(--borda)}#sinais input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--petrol)}
+#sinais details{margin-left:4px}#sinais label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:15px;border-top:1px solid var(--borda)}#sinais input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--petrol)}
 .local{border-top:1px solid var(--borda);padding:12px 0;font-size:15px}
 #clinica{margin-top:16px}#clinica fieldset{border-bottom:1px solid var(--borda)}.grelha #clinica+h2{margin-top:24px}
 summary{cursor:pointer;color:var(--petrol);font-weight:500;padding:10px 0}

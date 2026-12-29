@@ -293,7 +293,7 @@ function apresentar({ logits, cam }) {
   $('#fracos').replaceChildren(...fracos.map(botao));
   $('#p-fracos').hidden = !fracos.length;
   $('#abaixo').textContent = ordem.filter(i => !acima.includes(i)).map(i => `${ACHADOS[i][0]} ${v(i)}`).join(', ') + '.';
-  $('#clinica').reset(); $('#d-sinais').open = $('#d-tecnica').open = false; mostrarHipoteses();
+  $('#clinica').reset(); document.querySelectorAll('#clinica details').forEach(d => { d.open = false; }); mostrarHipoteses();
   $('#leitura').reset(); $('#conclusao').value = ''; $('#incluir').checked = false; $('#copiado').textContent = '';
   $('#brilho').value = $('#contraste').value = 100; $('#c-visor').style.filter = '';
   mostrar('p-resultado'); seleccionar(-1); $('#t-resultado').focus({ preventScroll: true });
@@ -321,7 +321,7 @@ for (const id of ['brilho', 'contraste']) $('#' + id).addEventListener('input', 
 
 /* ---------- hipóteses ---------- */
 $('#sintomas').innerHTML = CLINICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
-$('#sinais').innerHTML = SINAIS.map(([k, t, d]) => `${GRUPOS[k] ? `<h3>${GRUPOS[k]}</h3>` : ''}<label><input type="checkbox" name="${k}"><span><strong>${t}</strong><br>${d}</span></label>`).join('');
+$('#sinais').innerHTML = SINAIS.map(([k, t, d], i) => `${GRUPOS[k] ? `${i ? '</details>' : ''}<details><summary>${GRUPOS[k]}</summary>` : ''}<label><input type="checkbox" name="${k}"><span><strong>${t}</strong><br>${d}</span></label>`).join('') + '</details>';
 $('#tecnica').innerHTML = TECNICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
 $('#clinica').addEventListener('change', mostrarHipoteses);
 $('#clinica').addEventListener('submit', e => e.preventDefault());
