@@ -23,12 +23,12 @@ const ACHADOS = [
   ['Alargamento do mediastino', 0.05015312, 'Confirme se a incidência é AP, se há rotação e se a inspiração é suficiente.', 'widened mediastinum'],
 ];
 const LEITURA = [
-  ['Qualidade técnica', 'Incidência, rotação, inspiração, penetração e identificação do lado.'],
-  ['Via aérea e mediastino', 'Traqueia, carina, hilos e contornos do mediastino.'],
-  ['Pulmões e pleura', 'Compare os dois lados, zona a zona. Reveja ápices, região retrocardíaca e seios costofrénicos.'],
-  ['Coração', 'Índice cardiotorácico, contornos e aorta.'],
+  ['Qualidade técnica', 'Completa, sem rotação, nítida, bem penetrada, 10 arcos costais posteriores visíveis e identificada.'],
+  ['Via aérea e mediastino', 'Traqueia centrada, brônquios, linhas do mediastino e hilos. O hilo esquerdo é normalmente mais alto do que o direito.'],
+  ['Pulmões e pleura', 'Compare os dois lados, zona a zona. Reveja ápices, cissuras, região retrocardíaca e seios costofrénicos.'],
+  ['Coração', 'Largura inferior a metade da do tórax em PA, contornos e aorta.'],
   ['Diafragma e abdómen superior', 'Cúpulas, ar livre subdiafragmático e bolha gástrica.'],
-  ['Osso, partes moles e dispositivos', 'Costelas, clavículas, coluna, enfisema subcutâneo, tubos e cateteres.'],
+  ['Osso, partes moles e dispositivos', 'Pescoço, axilas, mamas, costelas, clavículas, escápulas, úmeros e coluna. Enfisema subcutâneo, tubos e cateteres.'],
 ];
 const LADO = 224, VISOR = 896;
 
@@ -236,7 +236,7 @@ function iniciarWorker() {
     if (d.tipo === 'progresso') { $('#barra').value = d.valor; $('#estado').textContent = `A descarregar o modelo: ${Math.round(d.valor * 100)}%`; return; }
     if (d.id !== pedido) return;
     if (d.tipo === 'analisar') { $('#estado').textContent = 'A analisar a imagem…'; $('#barra').value = d.valor; }
-    if (d.tipo === 'resultado') apresentar(d);
+    if (d.tipo === 'resultado') { apresentar(d); guardarParaUsoSemRede(); }
     if (d.tipo === 'erro') falhou();
   };
   worker.onerror = () => { worker = null; if (!$('#p-espera').hidden) falhou(); };
@@ -293,6 +293,7 @@ function apresentar({ logits, cam }) {
   $('#fracos').replaceChildren(...fracos.map(botao));
   $('#p-fracos').hidden = !fracos.length;
   $('#abaixo').textContent = ordem.filter(i => !acima.includes(i)).map(i => `${ACHADOS[i][0]} ${v(i)}`).join(', ') + '.';
+  $('#clinica').reset(); document.querySelectorAll('#clinica details').forEach(d => { d.open = false; }); mostrarHipoteses();
   $('#leitura').reset(); $('#conclusao').value = ''; $('#incluir').checked = false; $('#copiado').textContent = '';
   $('#brilho').value = $('#contraste').value = 100; $('#c-visor').style.filter = '';
   mostrar('p-resultado'); seleccionar(-1); $('#t-resultado').focus({ preventScroll: true });
@@ -318,6 +319,55 @@ for (const id of ['brilho', 'contraste']) $('#' + id).addEventListener('input', 
   $('#c-visor').style.filter = `brightness(${$('#brilho').value}%) contrast(${$('#contraste').value}%)`;
 });
 
+/* ---------- hipóteses ---------- */
+$('#sintomas').innerHTML = CLINICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
+$('#sinais').innerHTML = SINAIS.map(([k, t, d], i) => `${GRUPOS[k] ? `${i ? '</details>' : ''}<details><summary>${GRUPOS[k]}</summary>` : ''}<label><input type="checkbox" name="${k}"><span><strong>${t}</strong><br>${d}</span></label>`).join('') + '</details>';
+$('#tecnica').innerHTML = TECNICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
+$('#clinica').addEventListener('change', mostrarHipoteses);
+$('#clinica').addEventListener('submit', e => e.preventDefault());
+const APOIO = { 4: 'Apoiada por sinais que identificou', 3: 'Apoiada pela imagem e pelos sintomas', 2: 'Apoiada só pela imagem', 1: 'Sinal fraco na imagem, apoiado pelos sintomas' };
+function hipoteses() {
+  return formularHipoteses(Object.fromEntries(ACHADOS.map((a, i) => [a[0], resultado.indices[i]])), new Set(new FormData($('#clinica')).keys()));
+}
+function mostrarHipoteses() {
+  if (!resultado) return;
+  const { lista, tuberculose, localizacao, cautelas } = hipoteses(), el = (t, c, x) => Object.assign(document.createElement(t), { className: c, textContent: x });
+  const cartao = (h, principal) => {
+    const d = el('div', principal ? 'hip principal' : 'hip', '');
+    d.append(el('h3', '', h.nome));
+    if (h.urgente) d.append(el('p', 'urgente', 'Pode ser urgente. Avalie o doente de imediato.'));
+    d.append(el('p', 'nota', `${h.nota || APOIO[h.nivel]}: ${h.apoio.join(', ')}.`));
+    if (h.diferencial) d.append(el('p', '', `Considere também: ${h.diferencial}.`));
+    d.append(el('p', '', `Para confirmar: ${h.confirmar}`));
+    const b = el('button', 'btn claro', 'Usar na conclusão'); b.type = 'button';
+    b.addEventListener('click', () => {
+      const c = $('#conclusao'), t = `Hipótese diagnóstica: ${h.nome}.`;
+      if (!c.value.includes(t)) c.value = (c.value.trim() + '\n' + t).trim();
+      c.focus();
+    });
+    d.append(b);
+    return d;
+  };
+  const nos = [];
+  if (lista.length) nos.push(cartao(lista[0], true));
+  else nos.push(el('p', '', 'A imagem não apoia nenhuma hipótese. Isto não exclui doença: assinale os sintomas e complete a sua leitura.'));
+  if (tuberculose) nos.push(cartao({ nome: 'Tuberculose, a excluir', nota: 'Baseada só nos sintomas, não na imagem', apoio: tuberculose,
+    confirmar: 'Teste molecular rápido (Xpert MTB/RIF) na expectoração e teste de VIH, segundo o protocolo nacional. Uma radiografia normal não exclui, sobretudo com VIH.' }, false));
+  if (lista.length > 1) {
+    const d = document.createElement('details');
+    d.append(el('summary', '', lista.length === 2 ? 'Outra hipótese' : `Outras ${lista.length - 1} hipóteses`), ...lista.slice(1).map(h => cartao(h, false)));
+    d.open = lista.slice(1).some(h => h.urgente);
+    nos.push(d);
+  }
+  if (cautelas.length) {
+    const d = el('div', 'alerta', '');
+    d.append(el('strong', '', 'Interprete com cautela'), ...cautelas.map(t => el('p', '', t)));
+    nos.unshift(d);
+  }
+  localizacao.forEach(t => nos.push(el('p', 'local', t)));
+  $('#hipoteses').replaceChildren(...nos);
+}
+
 /* ---------- leitura e relatório ---------- */
 $('#leitura').innerHTML = LEITURA.map(([t, d], i) => `<fieldset><legend>${t}</legend><p>${d}</p>
   <div class="opcoes"><label><input type="radio" name="s${i}" value="Sem alterações"> Sem alterações</label><label><input type="radio" name="s${i}" value="Alterado"> Alterado</label></div>
@@ -330,11 +380,18 @@ function relatorio() {
     const partes = [f.get('s' + i), (f.get('n' + i) || '').trim()].filter(Boolean);
     l.push(`${t}: ${partes.join('. ') || 'não avaliado'}`);
   });
-  l.push('', 'Conclusão: ' + ($('#conclusao').value.trim() || 'por preencher'));
+  const falhas = TECNICA.filter(q => $(`[name=${q[0]}]`).checked).map(q => q[1]);
+  if (falhas.length) l.push('Limitações técnicas: ' + falhas.join(', '));
+  const vistos = SINAIS.filter(s => $(`[name=${s[0]}]`).checked).map(s => s[1]);
+  if (vistos.length) l.push('Sinais identificados pelo clínico: ' + vistos.join(', '));
+  l.push('', 'Conclusão e diagnóstico do clínico: ' + ($('#conclusao').value.trim() || 'por preencher'));
   if ($('#incluir').checked) {
     const a = ACHADOS.map((x, i) => [x[0], Math.floor(resultado.indices[i]), resultado.indices[i]]).filter(x => x[2] >= 50).sort((x, y) => y[2] - x[2]);
-    l.push('', 'Apoio automático (modelo não validado localmente; índice de 0 a 100, limiar 50, sinal fraco até 59, não é probabilidade): ' +
-      (a.map(x => `${x[0]} ${x[1]}`).join(', ') || 'nenhum achado acima do limiar') + '. Tuberculose não avaliada pelo modelo.');
+    const { lista, tuberculose } = hipoteses();
+    l.push('', 'Hipóteses automáticas, a confirmar pelo clínico: ' + (lista.map(h => h.nome + (h.nivel === 1 ? ' (sinal fraco)' : '')).join('; ') || 'nenhuma apoiada pela imagem') + '.');
+    if (tuberculose) l.push('Tuberculose a excluir, pelos sintomas: ' + tuberculose.join(', ') + '.');
+    l.push('Achados (modelo não validado localmente; índice de 0 a 100, limiar 50, sinal fraco até 59, não é probabilidade): ' +
+      (a.map(x => `${x[0]} ${x[1]}`).join(', ') || 'nenhum achado acima do limiar') + '. Imagem não avaliada para tuberculose.');
   }
   return l.join('\n');
 }
@@ -346,4 +403,8 @@ $('#copiar').addEventListener('click', async () => {
 addEventListener('beforeprint', () => { $('#relatorio').textContent = resultado ? relatorio() : ''; });
 $('#imprimir').addEventListener('click', () => print());
 
+/* Na primeira visita, o modelo é descarregado antes de o service worker controlar a página. Pede-lhe que o guarde. */
+function guardarParaUsoSemRede() {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.active.postMessage('guardar')).catch(() => {});
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

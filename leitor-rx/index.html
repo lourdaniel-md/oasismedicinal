@@ -22,7 +22,7 @@
 
 <main>
   <h1>Leitor de RX do tórax</h1>
-  <p class="aviso"><strong>Apoio à leitura, para profissionais de saúde.</strong> Não é um dispositivo médico certificado e não faz diagnóstico. A decisão é sempre do clínico.</p>
+  <p class="aviso"><strong>Apoio à leitura, para profissionais de saúde.</strong> Propõe hipóteses diagnósticas, que o clínico tem de confirmar. Não é um dispositivo médico certificado.</p>
   <p id="erro" class="erro" role="alert" hidden></p>
 
   <section id="p-obter" aria-label="Escolher a radiografia">
@@ -79,14 +79,32 @@
         <label>Contraste <input type="range" id="contraste" min="50" max="300" value="100"></label>
       </div>
       <div>
-        <h2 id="t-resultado" tabindex="-1">Achados assinalados</h2>
+        <h2 id="t-resultado" tabindex="-1">Hipótese diagnóstica</h2>
+        <div id="hipoteses" aria-live="polite"></div>
+        <form id="clinica"><fieldset><legend>Sintomas e antecedentes</legend>
+          <p>Assinale o que o doente tem. As hipóteses são actualizadas de imediato.</p>
+          <div id="sintomas"></div></fieldset>
+          <details id="d-tecnica"><summary>Falhas na qualidade da radiografia</summary>
+            <p>Assinale o que falha. Verá o que isso pode falsear.</p>
+            <div id="tecnica"></div>
+          </details>
+          <details id="d-sinais"><summary>Sinais radiológicos que reconhece</summary>
+            <p>O modelo não procura estes sinais. Assinale os que vir na radiografia e as hipóteses são actualizadas.</p>
+            <div id="sinais"></div>
+            <p class="nota">Fontes: Curso de Radiologia Torácica (c.i.c.), aulas de Imagiologia do Aparelho Respiratório (C. Belo), Imagiologia Cardiovascular e Radiologia das Pneumonias e Tuberculose (2014), Radiología de tórax (J. Vargas Romero), Hilio pulmonar (C. Pedrosa, 2024), Radiografía de tórax patológica (E. Naretto), Signos radiológicos del tórax (H. Rosas-Lavado, 2012), <a href="https://doi.org/10.4103/2156-7514.161977" target="_blank" rel="noopener noreferrer">Kumaresh et al., 2015</a> e <a href="https://doi.org/10.4261/1305-3825.DIR.2901-09.1" target="_blank" rel="noopener noreferrer">Algın et al., 2011</a> (em inglês).</p>
+          </details></form>
+        <h2>Achados assinalados</h2>
         <p id="resumo"></p>
         <div id="achados"></div>
         <div id="p-fracos"><h3>Sinais fracos</h3>
           <p class="nota">Índice entre 50 e 59. São frequentes, mesmo sem doença, e podem mudar com um simples reenquadramento.</p>
           <div id="fracos"></div></div>
         <details><summary>Achados abaixo do limiar</summary><p id="abaixo"></p></details>
-        <p class="alerta"><strong>Tuberculose não é avaliada.</strong> O modelo não foi treinado para a reconhecer. Perante suspeita clínica, siga o protocolo de rastreio e a confirmação bacteriológica, seja qual for este resultado.</p>
+        <p class="alerta"><strong>A imagem não é avaliada para tuberculose.</strong> O modelo não foi treinado para a reconhecer, e a hipótese só aparece a partir dos sintomas e dos sinais que assinalar. Perante suspeita clínica, siga o protocolo de rastreio e a confirmação bacteriológica, seja qual for este resultado.</p>
+        <details><summary>Como são formuladas as hipóteses</summary>
+          <p>São regras fixas que juntam os achados do modelo aos sintomas que assinalar. Uma hipótese aparece com um achado de índice 60 ou mais, ou com um sinal fraco apoiado por um sintoma específico. Um sinal radiológico que assinalar também gera uma hipótese, e essa aparece primeiro.</p>
+          <p>As regras não foram validadas em doentes. A ordem indica o apoio encontrado, não a probabilidade.</p>
+        </details>
         <details><summary>Como interpretar o índice</summary>
           <p>O índice vai de 0 a 100 e <strong>não é a probabilidade de doença</strong>. O valor 50 é o limiar de cada achado no modelo. É a média de 9 enquadramentos ligeiramente diferentes, porque o modelo é sensível a pequenas deslocações.</p>
           <p>O mapa de cor mostra as zonas que mais pesaram no índice, numa grelha grosseira de 7 × 7. Não delimita a lesão.</p>
@@ -98,8 +116,8 @@
     <h2>A sua leitura</h2>
     <p>Percorra a sequência e registe o que observa. O relatório é montado a partir daqui.</p>
     <form id="leitura"></form>
-    <label class="campo">Conclusão<textarea id="conclusao" rows="3"></textarea></label>
-    <label class="confirma"><input type="checkbox" id="incluir"> Incluir no relatório os achados assinalados pelo modelo</label>
+    <label class="campo">Conclusão e diagnóstico do clínico<textarea id="conclusao" rows="3"></textarea></label>
+    <label class="confirma"><input type="checkbox" id="incluir"> Incluir no relatório as hipóteses e os achados do modelo</label>
     <div class="linha">
       <button type="button" class="btn" id="copiar">Copiar relatório</button>
       <button type="button" class="btn claro" id="imprimir">Imprimir ou guardar em PDF</button>
@@ -108,6 +126,7 @@
   </section>
   <pre id="relatorio"></pre>
 </main>
+<script src="hipoteses.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
