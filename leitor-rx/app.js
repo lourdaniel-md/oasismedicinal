@@ -293,7 +293,7 @@ function apresentar({ logits, cam }) {
   $('#fracos').replaceChildren(...fracos.map(botao));
   $('#p-fracos').hidden = !fracos.length;
   $('#abaixo').textContent = ordem.filter(i => !acima.includes(i)).map(i => `${ACHADOS[i][0]} ${v(i)}`).join(', ') + '.';
-  $('#clinica').reset(); mostrarHipoteses();
+  $('#clinica').reset(); $('#d-sinais').open = false; mostrarHipoteses();
   $('#leitura').reset(); $('#conclusao').value = ''; $('#incluir').checked = false; $('#copiado').textContent = '';
   $('#brilho').value = $('#contraste').value = 100; $('#c-visor').style.filter = '';
   mostrar('p-resultado'); seleccionar(-1); $('#t-resultado').focus({ preventScroll: true });
@@ -321,15 +321,16 @@ for (const id of ['brilho', 'contraste']) $('#' + id).addEventListener('input', 
 
 /* ---------- hipóteses ---------- */
 $('#sintomas').innerHTML = CLINICA.map(([k, t]) => `<label><input type="checkbox" name="${k}"> ${t}</label>`).join('');
+$('#sinais').innerHTML = SINAIS.map(([k, t, d]) => `<label><input type="checkbox" name="${k}"><span><strong>${t}</strong><br>${d}</span></label>`).join('');
 $('#clinica').addEventListener('change', mostrarHipoteses);
 $('#clinica').addEventListener('submit', e => e.preventDefault());
-const APOIO = { 3: 'Apoiada pela imagem e pelos sintomas', 2: 'Apoiada só pela imagem', 1: 'Sinal fraco na imagem, apoiado pelos sintomas' };
+const APOIO = { 4: 'Apoiada por sinais que identificou', 3: 'Apoiada pela imagem e pelos sintomas', 2: 'Apoiada só pela imagem', 1: 'Sinal fraco na imagem, apoiado pelos sintomas' };
 function hipoteses() {
   return formularHipoteses(Object.fromEntries(ACHADOS.map((a, i) => [a[0], resultado.indices[i]])), new Set(new FormData($('#clinica')).keys()));
 }
 function mostrarHipoteses() {
   if (!resultado) return;
-  const { lista, tuberculose } = hipoteses(), el = (t, c, x) => Object.assign(document.createElement(t), { className: c, textContent: x });
+  const { lista, tuberculose, localizacao } = hipoteses(), el = (t, c, x) => Object.assign(document.createElement(t), { className: c, textContent: x });
   const cartao = (h, principal) => {
     const d = el('div', principal ? 'hip principal' : 'hip', '');
     d.append(el('h3', '', h.nome));
@@ -357,6 +358,7 @@ function mostrarHipoteses() {
     d.open = lista.slice(1).some(h => h.urgente);
     nos.push(d);
   }
+  localizacao.forEach(t => nos.push(el('p', 'local', t)));
   $('#hipoteses').replaceChildren(...nos);
 }
 
@@ -372,6 +374,8 @@ function relatorio() {
     const partes = [f.get('s' + i), (f.get('n' + i) || '').trim()].filter(Boolean);
     l.push(`${t}: ${partes.join('. ') || 'não avaliado'}`);
   });
+  const vistos = SINAIS.filter(s => $(`[name=${s[0]}]`).checked).map(s => s[1]);
+  if (vistos.length) l.push('Sinais identificados pelo clínico: ' + vistos.join(', '));
   l.push('', 'Conclusão e diagnóstico do clínico: ' + ($('#conclusao').value.trim() || 'por preencher'));
   if ($('#incluir').checked) {
     const a = ACHADOS.map((x, i) => [x[0], Math.floor(resultado.indices[i]), resultado.indices[i]]).filter(x => x[2] >= 50).sort((x, y) => y[2] - x[2]);

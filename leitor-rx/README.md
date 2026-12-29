@@ -17,7 +17,9 @@ Na raiz do repositório, `python3 -m http.server`, e abrir `http://localhost:800
 
 ## Hipóteses diagnósticas
 
-`hipoteses.js` junta os achados do modelo aos sintomas assinalados, com regras fixas. Exige um achado com índice 60 ou mais, ou um sinal fraco (50 a 59) apoiado por um sintoma específico. A tuberculose só é proposta a partir dos sintomas. As regras precisam de revisão clínica e não foram validadas em doentes.
+`hipoteses.js` junta os achados do modelo aos sintomas assinalados, com regras fixas. Exige um achado com índice 60 ou mais, ou um sinal fraco (50 a 59) apoiado por um sintoma específico. A tuberculose só é proposta a partir dos sintomas. O clínico pode também assinalar 19 sinais radiológicos clássicos, que geram ou reforçam hipóteses. O modelo **não** os detecta: os artigos de onde foram resumidos (Kumaresh et al., 2015, doi 10.4103/2156-7514.161977; Algın et al., 2011, doi 10.4261/1305-3825.DIR.2901-09.1) mostram só uma ou duas radiografias por sinal, com setas, o que não chega para treinar nem para testar. Não foram copiadas figuras. Ficaram de fora os sinais de TC, de perfil e do timo.
+
+As regras precisam de revisão clínica e não foram validadas em doentes.
 
 ## Limitações conhecidas
 

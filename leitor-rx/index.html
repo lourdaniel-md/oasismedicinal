@@ -83,7 +83,12 @@
         <div id="hipoteses" aria-live="polite"></div>
         <form id="clinica"><fieldset><legend>Sintomas e antecedentes</legend>
           <p>Assinale o que o doente tem. As hipóteses são actualizadas de imediato.</p>
-          <div id="sintomas"></div></fieldset></form>
+          <div id="sintomas"></div></fieldset>
+          <details id="d-sinais"><summary>Sinais radiológicos que reconhece</summary>
+            <p>O modelo não detecta estes sinais. Assinale os que vir na radiografia e as hipóteses são actualizadas.</p>
+            <div id="sinais"></div>
+            <p class="nota">Fontes: <a href="https://doi.org/10.4103/2156-7514.161977" target="_blank" rel="noopener noreferrer">Kumaresh et al., 2015</a> e <a href="https://doi.org/10.4261/1305-3825.DIR.2901-09.1" target="_blank" rel="noopener noreferrer">Algın et al., 2011</a> (em inglês).</p>
+          </details></form>
         <h2>Achados assinalados</h2>
         <p id="resumo"></p>
         <div id="achados"></div>
@@ -93,7 +98,7 @@
         <details><summary>Achados abaixo do limiar</summary><p id="abaixo"></p></details>
         <p class="alerta"><strong>A imagem não é avaliada para tuberculose.</strong> O modelo não foi treinado para a reconhecer, e a hipótese só aparece a partir dos sintomas. Perante suspeita clínica, siga o protocolo de rastreio e a confirmação bacteriológica, seja qual for este resultado.</p>
         <details><summary>Como são formuladas as hipóteses</summary>
-          <p>São regras fixas que juntam os achados do modelo aos sintomas que assinalar. Uma hipótese aparece com um achado de índice 60 ou mais, ou com um sinal fraco apoiado por um sintoma específico.</p>
+          <p>São regras fixas que juntam os achados do modelo aos sintomas que assinalar. Uma hipótese aparece com um achado de índice 60 ou mais, ou com um sinal fraco apoiado por um sintoma específico. Um sinal radiológico que assinalar também gera uma hipótese, e essa aparece primeiro.</p>
           <p>As regras não foram validadas em doentes. A ordem indica o apoio encontrado, não a probabilidade.</p>
         </details>
         <details><summary>Como interpretar o índice</summary>
